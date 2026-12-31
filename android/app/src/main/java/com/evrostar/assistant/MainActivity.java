@@ -24,6 +24,8 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     public static final String ACTION_TRANSLATE_SCREEN = "com.evrostar.assistant.TRANSLATE_SCREEN";
     public static final String EXTRA_SCREEN_TEXT = "screen_text";
+    public static final String ACTION_WAKE_WORD = "com.evrostar.assistant.WAKE_WORD";
+    public static final String EXTRA_WAKE_COMMAND = "wake_command";
     private static final int AUDIO_REQUEST = 41;
     private WebView web;
     private TextToSpeech tts;
@@ -72,9 +74,18 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.loadUrl("https://saidolimov280-afk.github.io/evrostar-ai/");
         handleScreenIntent(getIntent());
+        handleWakeIntent(getIntent());
     }
 
-    @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); handleScreenIntent(intent); }
+    @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); handleScreenIntent(intent); handleWakeIntent(intent); }
+    private void handleWakeIntent(Intent intent) {
+        if (intent == null || !ACTION_WAKE_WORD.equals(intent.getAction())) return;
+        String command = intent.getStringExtra(EXTRA_WAKE_COMMAND);
+        if (command != null && !command.trim().isEmpty()) {
+            web.postDelayed(() -> web.evaluateJavascript("window.handleNativeSpeech && window.handleNativeSpeech(" + org.json.JSONObject.quote(command) + ")", null), 1800);
+        }
+    }
+
     private void handleScreenIntent(Intent intent) {
         if (intent == null || !ACTION_TRANSLATE_SCREEN.equals(intent.getAction())) return;
         String captured = intent.getStringExtra(EXTRA_SCREEN_TEXT);
@@ -107,6 +118,17 @@ public class MainActivity extends Activity {
                     stopRecognition();
                     Toast.makeText(MainActivity.this, "Режим разговора остановлен.", Toast.LENGTH_SHORT).show();
                 }
+            });
+        }
+        @JavascriptInterface public void startWakeWord() {
+            runOnUiThread(() -> {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { requestAudioPermission(); return; }
+                Intent i = new Intent(MainActivity.this, WakeWordService.class);
+                i.setAction(WakeWordService.ACTION_START);
+                try {
+                    if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+                    Toast.makeText(MainActivity.this, "Бедоркунии Эй EVROSTAR фаъол шуд.", Toast.LENGTH_LONG).show();
+                } catch (Exception e) { Toast.makeText(MainActivity.this, "Иҷозати микрофонро санҷед.", Toast.LENGTH_LONG).show(); }
             });
         }
         @JavascriptInterface public void openCalculator() {
