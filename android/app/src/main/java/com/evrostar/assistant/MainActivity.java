@@ -22,6 +22,8 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
+    public static final String ACTION_TRANSLATE_SCREEN = "com.evrostar.assistant.TRANSLATE_SCREEN";
+    public static final String EXTRA_SCREEN_TEXT = "screen_text";
     private static final int AUDIO_REQUEST = 41;
     private WebView web;
     private TextToSpeech tts;
@@ -69,6 +71,16 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl("https://saidolimov280-afk.github.io/evrostar-ai/");
+        handleScreenIntent(getIntent());
+    }
+
+    @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); handleScreenIntent(intent); }
+    private void handleScreenIntent(Intent intent) {
+        if (intent == null || !ACTION_TRANSLATE_SCREEN.equals(intent.getAction())) return;
+        String captured = intent.getStringExtra(EXTRA_SCREEN_TEXT);
+        if (captured == null || captured.trim().isEmpty()) return;
+        String prompt = "Переведи этот текст на таджикский язык. Сохрани смысл и форматирование:\\n\\n" + captured;
+        web.postDelayed(() -> web.evaluateJavascript("(function(){var i=document.getElementById('question');i.value=" + org.json.JSONObject.quote(prompt) + ";document.getElementById('send').click();})()", null), 1400);
     }
 
     private class PhoneActions {
