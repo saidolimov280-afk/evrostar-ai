@@ -33,6 +33,7 @@ public class MainActivity extends Activity {
     private boolean handsFree = false;
     private boolean speaking = false;
     private boolean recognizerReady = false;
+    private String speechLanguage = "ru-RU";
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override public void onCreate(Bundle state) {
@@ -81,11 +82,11 @@ public class MainActivity extends Activity {
     private void handleWakeIntent(Intent intent) {
         if (intent == null || !ACTION_WAKE_WORD.equals(intent.getAction())) return;
         String command = intent.getStringExtra(EXTRA_WAKE_COMMAND);
+        handsFree = true;
+        ensureRecognizer();
         if (command != null && !command.trim().isEmpty()) {
             web.postDelayed(() -> web.evaluateJavascript("window.handleNativeSpeech && window.handleNativeSpeech(" + org.json.JSONObject.quote(command) + ")", null), 1200);
         } else {
-            handsFree = true;
-            ensureRecognizer();
             web.postDelayed(() -> {
                 setStatus("EVROSTAR фаъол аст. Гӯш мекунам…");
                 web.evaluateJavascript("window.EVROSTAR && window.EVROSTAR.speak('Ман фаъолам. Фармон диҳед.')", null);
@@ -177,7 +178,7 @@ public class MainActivity extends Activity {
         try {
             Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ru-RU");
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, speechLanguage);
             intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
             recognizer.startListening(intent);
         } catch (Exception e) {
