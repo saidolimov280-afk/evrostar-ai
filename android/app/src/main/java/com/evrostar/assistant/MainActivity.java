@@ -82,7 +82,14 @@ public class MainActivity extends Activity {
         if (intent == null || !ACTION_WAKE_WORD.equals(intent.getAction())) return;
         String command = intent.getStringExtra(EXTRA_WAKE_COMMAND);
         if (command != null && !command.trim().isEmpty()) {
-            web.postDelayed(() -> web.evaluateJavascript("window.handleNativeSpeech && window.handleNativeSpeech(" + org.json.JSONObject.quote(command) + ")", null), 1800);
+            web.postDelayed(() -> web.evaluateJavascript("window.handleNativeSpeech && window.handleNativeSpeech(" + org.json.JSONObject.quote(command) + ")", null), 1200);
+        } else {
+            handsFree = true;
+            ensureRecognizer();
+            web.postDelayed(() -> {
+                setStatus("EVROSTAR фаъол аст. Гӯш мекунам…");
+                web.evaluateJavascript("window.EVROSTAR && window.EVROSTAR.speak('Ман фаъолам. Фармон диҳед.')", null);
+            }, 1200);
         }
     }
 
