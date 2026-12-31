@@ -18,6 +18,7 @@ button,select{font-size:15px;border-radius:14px;border:1px solid #3ccfff88;backg
 <div class="brand">EVROSTAR TECHNOLOGY</div><div class="orb"><div class="core">E</div></div>
 <h1>EVROSTAR ASSISTANT</h1><div id="status">Здравствуйте! Я помощник EVROSTAR.</div>
 <button class="mic" id="listen">🎙️ ГОВОРИТЬ</button>
+<button id="wake" style="width:100%;margin-top:10px">🔔 ВКЛЮЧИТЬ «ЭЙ EVROSTAR»</button>
 <input id="question" placeholder="Или напишите здесь..." autocomplete="off">
 <div class="controls"><select id="lang" aria-label="Язык"><option value="ru-RU">Русский — мужской голос</option></select><button id="send">Отправить</button></div>
 <div class="reply" id="reply">Мой ответ появится здесь.</div>
@@ -60,6 +61,7 @@ async function answer(raw){
 document.getElementById('send').onclick=()=>answer(input.value);input.addEventListener('keydown',e=>{if(e.key==='Enter')answer(input.value)});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 window.handleNativeSpeech=function(phrase){input.value=phrase;answer(phrase)};
+document.getElementById('wake').onclick=()=>{if(window.EVROSTAR&&window.EVROSTAR.startWakeWord){window.EVROSTAR.startWakeWord();statusEl.textContent='Бедоркунии «Эй EVROSTAR» фаъол карда мешавад.';}else{statusEl.textContent='Барномаи Android лозим аст.';}};
 document.getElementById('listen').onclick=()=>{
  if(window.EVROSTAR&&window.EVROSTAR.startListening){window.EVROSTAR.startListening();return}
  if(!SR){statusEl.textContent='Этот браузер не поддерживает микрофон. Используйте Chrome.';return}
