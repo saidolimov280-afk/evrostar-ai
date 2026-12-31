@@ -24,7 +24,7 @@ button,select{font-size:15px;border-radius:14px;border:1px solid #3ccfff88;backg
 <div class="small">Первая версия: голосовые команды и простые ответы. Для полноценных ответов ИИ нужно подключить AI-сервер.</div>
 </main><script>
 const statusEl=document.getElementById('status'),replyEl=document.getElementById('reply'),input=document.getElementById('question'),lang=document.getElementById('lang');
-function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';const voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ru'));const maleHints=['male','муж','pavel','dmit','yuri','yuriy','alex','sergey','nikol'];const male=voices.find(v=>maleHints.some(h=>v.name.toLowerCase().includes(h)));if(male)u.voice=male;u.rate=0.94;u.pitch=0.85;speechSynthesis.speak(u)}
+function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';const voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ru'));const maleHints=['male','муж','pavel','dmit','yuri','yuriy','alex','sergey','nikol','ivan'];const male=voices.find(v=>maleHints.some(h=>v.name.toLowerCase().includes(h)));if(male)u.voice=male;u.rate=0.9;u.pitch=0.55;speechSynthesis.speak(u)}
 function answer(raw){const q=raw.trim().toLowerCase();let a='';
 if(!q)a='Пожалуйста, напишите вопрос или произнесите команду.';
 else if(q.includes('салом')||q.includes('привет')||q.includes('hello'))a='Здравствуйте! EVROSTAR ASSISTANT готов помочь. Что нужно сделать?';
