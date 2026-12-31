@@ -25,21 +25,34 @@ button,select{font-size:15px;border-radius:14px;border:1px solid #3ccfff88;backg
 </main><script>
 const statusEl=document.getElementById('status'),replyEl=document.getElementById('reply'),input=document.getElementById('question'),lang=document.getElementById('lang');
 function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';const voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ru'));const maleHints=['male','муж','pavel','dmit','yuri','yuriy','alex','sergey','nikol','ivan'];const male=voices.find(v=>maleHints.some(h=>v.name.toLowerCase().includes(h)));if(male)u.voice=male;u.rate=0.9;u.pitch=0.55;speechSynthesis.speak(u)}
-function answer(raw){const q=raw.trim().toLowerCase();let a='';
-if(!q)a='Пожалуйста, напишите вопрос или произнесите команду.';
-else if(q.includes('салом')||q.includes('привет')||q.includes('hello'))a='Здравствуйте! EVROSTAR ASSISTANT готов помочь. Что нужно сделать?';
-else if(q.includes('соат')||q.includes('время')||q.includes('time'))a='Текущее время телефона: '+new Date().toLocaleTimeString('ru-RU');
-else if(q.includes('сана')||q.includes('дата')||q.includes('date'))a='Сегодня: '+new Date().toLocaleDateString('ru-RU');
-else if(q.includes('ютуб')||q.includes('youtube')){a='Открываю YouTube.';window.open('https://youtube.com','_blank')}
-else if(q.includes('гугл')||q.includes('google')){a='Открываю Google.';window.open('https://google.com','_blank')}
-else if(q.includes('ҳисоб')||q.includes('калькулятор')||q.includes('calculator'))a='Откройте калькулятор в меню телефона.';
-else a='Я получил команду: «'+raw+'». Для свободных ответов нужно подключить API искусственного интеллекта.';
-replyEl.textContent=a;statusEl.textContent='Команда выполнена.';speak(a)}
+const AI_API_URL = ""; // После публикации Worker вставьте сюда его URL.
+async function answer(raw){
+ const q=raw.trim();
+ if(!q){replyEl.textContent='Пожалуйста, напишите вопрос или произнесите команду.';return}
+ const lower=q.toLowerCase();
+ let a='';
+ if(lower.includes('салом')||lower.includes('привет')||lower.includes('hello'))a='Здравствуйте! EVROSTAR ASSISTANT готов помочь. Что нужно сделать?';
+ else if(lower.includes('соат')||lower.includes('время')||lower.includes('time'))a='Текущее время телефона: '+new Date().toLocaleTimeString('ru-RU');
+ else if(lower.includes('сана')||lower.includes('дата')||lower.includes('date'))a='Сегодня: '+new Date().toLocaleDateString('ru-RU');
+ else if(lower.includes('ютуб')||lower.includes('youtube')){a='Открываю YouTube.';window.open('https://youtube.com','_blank')}
+ else if(lower.includes('гугл')||lower.includes('google')){a='Открываю Google.';window.open('https://google.com','_blank')}
+ else if(lower.includes('калькулятор')||lower.includes('calculator'))a='Откройте калькулятор в меню телефона.';
+ else if(AI_API_URL){
+   statusEl.textContent='Думаю...';
+   try{
+     const response=await fetch(AI_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q})});
+     const data=await response.json();
+     if(!response.ok)throw new Error(data.error||'Ошибка сервера');
+     a=data.answer||'Не удалось получить ответ.';
+   }catch(err){a='Не удалось подключиться к ИИ: '+err.message}
+ }else a='ИИ ещё не подключён. Сначала нужно опубликовать сервер и добавить его адрес.';
+ replyEl.textContent=a;statusEl.textContent='Готов.';speak(a);
+}
 document.getElementById('send').onclick=()=>answer(input.value);input.addEventListener('keydown',e=>{if(e.key==='Enter')answer(input.value)});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 document.getElementById('listen').onclick=()=>{if(!SR){statusEl.textContent='Этот браузер не поддерживает микрофон. Используйте Chrome.';return}
 const r=new SR();r.lang='ru-RU';r.interimResults=false;r.maxAlternatives=1;statusEl.textContent='Слушаю...';
 r.onresult=e=>{input.value=e.results[0][0].transcript;answer(input.value)};r.onerror=e=>statusEl.textContent='Ошибка микрофона: '+e.error+'. Проверьте разрешение на микрофон.';
-r.onend=()=>{if(statusEl.textContent==='Гӯш карда истодаам...')statusEl.textContent='Готов.'};r.start()};
+r.onend=()=>{if(statusEl.textContent==='Слушаю...')statusEl.textContent='Готов.'};r.start()};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
