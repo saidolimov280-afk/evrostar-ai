@@ -20,7 +20,7 @@ button,select{font-size:15px;border-radius:14px;border:1px solid #3ccfff88;backg
 <button class="mic" id="listen">🎙️ ГОВОРИТЬ</button>
 <button id="wake" style="width:100%;margin-top:10px">🔔 ВКЛЮЧИТЬ «ЭЙ EVROSTAR»</button>
 <input id="question" placeholder="Или напишите здесь..." autocomplete="off">
-<div class="controls"><select id="lang" aria-label="Язык"><option value="ru-RU">Русский — мужской голос</option></select><button id="send">Отправить</button></div>
+<div class="controls"><select id="lang" aria-label="Язык"><option value="ru-RU">Русский</option><option value="tg-TJ">Тоҷикӣ</option><option value="zh-CN">中文</option><option value="en-US">English</option></select><button id="send">Отправить</button></div>
 <div class="reply" id="reply">Мой ответ появится здесь.</div>
 <div class="small">ИИ-помощник: диалог, перевод, расчёты, тексты и техническая помощь. История последних сообщений сохраняется на телефоне.</div>
 </main><script>
@@ -28,7 +28,7 @@ const statusEl=document.getElementById('status'),replyEl=document.getElementById
 function speak(t){
  if(window.EVROSTAR && typeof window.EVROSTAR.speak==='function'){window.EVROSTAR.speak(t);return}
  if(!('speechSynthesis'in window))return;
- speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';
+ speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang=lang.value||'ru-RU';
  const voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ru'));
  const maleHints=['male','муж','pavel','dmit','yuri','yuriy','alex','sergey','nikol','ivan'];
  const male=voices.find(v=>maleHints.some(h=>v.name.toLowerCase().includes(h)));
@@ -48,7 +48,7 @@ async function answer(raw){
  }
  statusEl.textContent='Думаю...';replyEl.textContent='Обрабатываю запрос…';
  try{
-   const response=await fetch(AI_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,history:chatHistory.slice(-16)})});
+   const response=await fetch(AI_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,history:chatHistory.slice(-16),language:lang.value})});
    const data=await response.json();
    if(!response.ok)throw new Error(data.error||'Ошибка сервера');
    const a=data.answer||'Не удалось получить ответ.';
@@ -58,6 +58,7 @@ async function answer(raw){
    replyEl.textContent=a;statusEl.textContent='Готов. Можно продолжать разговор.';speak(a);
  }catch(err){const a='Не удалось подключиться к ИИ: '+err.message;replyEl.textContent=a;statusEl.textContent='Ошибка соединения.';speak(a)}
 }
+lang.onchange=()=>{if(window.EVROSTAR&&window.EVROSTAR.setLanguage)window.EVROSTAR.setLanguage(lang.value);};
 document.getElementById('send').onclick=()=>answer(input.value);input.addEventListener('keydown',e=>{if(e.key==='Enter')answer(input.value)});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 window.handleNativeSpeech=function(phrase){input.value=phrase;answer(phrase)};
@@ -65,7 +66,7 @@ document.getElementById('wake').onclick=()=>{if(window.EVROSTAR&&window.EVROSTAR
 document.getElementById('listen').onclick=()=>{
  if(window.EVROSTAR&&window.EVROSTAR.startListening){window.EVROSTAR.startListening();return}
  if(!SR){statusEl.textContent='Этот браузер не поддерживает микрофон. Используйте Chrome.';return}
- const r=new SR();r.lang='ru-RU';r.interimResults=false;r.maxAlternatives=1;statusEl.textContent='Слушаю...';
+ const r=new SR();r.lang=lang.value||'ru-RU';r.interimResults=false;r.maxAlternatives=1;statusEl.textContent='Слушаю...';
  r.onresult=e=>{input.value=e.results[0][0].transcript;answer(input.value)};
  r.onerror=e=>statusEl.textContent='Ошибка микрофона: '+e.error+'. Проверьте разрешение на микрофон.';
  r.onend=()=>{if(statusEl.textContent==='Слушаю...')statusEl.textContent='Готов.'};r.start()
