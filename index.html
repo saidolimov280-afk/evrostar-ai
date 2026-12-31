@@ -58,9 +58,14 @@ async function answer(raw){
 }
 document.getElementById('send').onclick=()=>answer(input.value);input.addEventListener('keydown',e=>{if(e.key==='Enter')answer(input.value)});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-document.getElementById('listen').onclick=()=>{if(!SR){statusEl.textContent='Этот браузер не поддерживает микрофон. Используйте Chrome.';return}
-const r=new SR();r.lang='ru-RU';r.interimResults=false;r.maxAlternatives=1;statusEl.textContent='Слушаю...';
-r.onresult=e=>{input.value=e.results[0][0].transcript;answer(input.value)};r.onerror=e=>statusEl.textContent='Ошибка микрофона: '+e.error+'. Проверьте разрешение на микрофон.';
-r.onend=()=>{if(statusEl.textContent==='Слушаю...')statusEl.textContent='Готов.'};r.start()};
+window.handleNativeSpeech=function(phrase){input.value=phrase;answer(phrase)};
+document.getElementById('listen').onclick=()=>{
+ if(window.EVROSTAR&&window.EVROSTAR.startListening){window.EVROSTAR.startListening();return}
+ if(!SR){statusEl.textContent='Этот браузер не поддерживает микрофон. Используйте Chrome.';return}
+ const r=new SR();r.lang='ru-RU';r.interimResults=false;r.maxAlternatives=1;statusEl.textContent='Слушаю...';
+ r.onresult=e=>{input.value=e.results[0][0].transcript;answer(input.value)};
+ r.onerror=e=>statusEl.textContent='Ошибка микрофона: '+e.error+'. Проверьте разрешение на микрофон.';
+ r.onend=()=>{if(statusEl.textContent==='Слушаю...')statusEl.textContent='Готов.'};r.start()
+};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
