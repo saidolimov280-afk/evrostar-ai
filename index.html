@@ -25,7 +25,7 @@ button,select{font-size:15px;border-radius:14px;border:1px solid #3ccfff88;backg
 </main><script>
 const statusEl=document.getElementById('status'),replyEl=document.getElementById('reply'),input=document.getElementById('question'),lang=document.getElementById('lang');
 function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';const voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ru'));const maleHints=['male','муж','pavel','dmit','yuri','yuriy','alex','sergey','nikol','ivan'];const male=voices.find(v=>maleHints.some(h=>v.name.toLowerCase().includes(h)));if(male)u.voice=male;u.rate=0.9;u.pitch=0.55;speechSynthesis.speak(u)}
-const AI_API_URL = ""; // После публикации Worker вставьте сюда его URL.
+const AI_API_URL = "https://evrostar-ai.saidolimov280.workers.dev";
 async function answer(raw){
  const q=raw.trim();
  if(!q){replyEl.textContent='Пожалуйста, напишите вопрос или произнесите команду.';return}
