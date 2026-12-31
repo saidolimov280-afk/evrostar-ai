@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tg"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f"><link rel="manifest" href="manifest.json">
+<title>EVROSTAR ASSISTANT</title>
+<style>
+:root{color-scheme:dark;--cyan:#45d9ff;--muted:#9ab3c8}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#123452 0,#07111f 58%,#030811 100%);font-family:Arial,sans-serif;color:#eaf8ff;display:flex;align-items:center;justify-content:center;padding:20px}
+main{width:min(100%,440px);text-align:center}.brand{letter-spacing:3px;color:var(--cyan);font-size:13px;font-weight:bold;margin-bottom:24px}
+.orb{width:190px;height:190px;margin:0 auto 24px;border-radius:50%;border:1px solid #45d9ff88;display:grid;place-items:center;box-shadow:0 0 25px #16bde855,inset 0 0 35px #16bde833;position:relative}
+.orb:before,.orb:after{content:"";position:absolute;border:1px solid #45d9ff66;border-radius:50%;inset:12px;animation:spin 12s linear infinite}.orb:after{inset:-10px;border-style:dashed;animation-direction:reverse;animation-duration:25s}
+.core{width:100px;height:100px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff8ff,#20b9ed 35%,#075078 75%);box-shadow:0 0 35px #25cfff;display:grid;place-items:center;color:#042238;font-size:27px;font-weight:bold}
+@keyframes spin{to{transform:rotate(360deg)}}h1{font-size:24px;letter-spacing:2px;margin:0 0 8px}#status{color:var(--muted);font-size:14px;min-height:36px;margin-bottom:20px}
+button,select{font-size:15px;border-radius:14px;border:1px solid #3ccfff88;background:#0d2940;color:#eaf8ff;padding:14px 18px}button{cursor:pointer}.mic{width:100%;background:linear-gradient(90deg,#087ca8,#1456a0);font-weight:bold;box-shadow:0 8px 25px #087ca855}
+.controls{display:flex;gap:10px;margin:12px 0}.controls select{flex:1;min-width:0}#question{width:100%;margin-top:10px;background:#071a2a;border:1px solid #28516b;color:white;border-radius:12px;padding:14px;font-size:15px}
+.reply{margin-top:18px;text-align:left;background:#0a1d2d;border:1px solid #21455d;border-radius:14px;padding:15px;min-height:80px;line-height:1.5;white-space:pre-wrap}.small{color:#829bad;font-size:12px;margin-top:16px;line-height:1.5}
+</style></head><body><main>
+<div class="brand">EVROSTAR TECHNOLOGY</div><div class="orb"><div class="core">E</div></div>
+<h1>EVROSTAR ASSISTANT</h1><div id="status">Салом! Ман ёрдамчии EVROSTAR ҳастам.</div>
+<button class="mic" id="listen">🎙️ ГАП ЗАДАН</button>
+<input id="question" placeholder="Ё ин ҷо навис..." autocomplete="off">
+<div class="controls"><select id="lang"><option value="ru-RU">Русӣ</option><option value="en-US">English</option><option value="tg-TJ">Тоҷикӣ (агар дастгирӣ шавад)</option></select><button id="send">Фиристодан</button></div>
+<div class="reply" id="reply">Ҷавоби ман дар ин ҷо пайдо мешавад.</div>
+<div class="small">Нусхаи аввал: фармонҳои овозӣ ва ҷавобҳои оддӣ. Барои ҷавобҳои зеҳни сунъӣ пайваст кардани сервери AI лозим аст.</div>
+</main><script>
+const statusEl=document.getElementById('status'),replyEl=document.getElementById('reply'),input=document.getElementById('question'),lang=document.getElementById('lang');
+function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang=lang.value==='tg-TJ'?'ru-RU':lang.value;speechSynthesis.speak(u)}
+function answer(raw){const q=raw.trim().toLowerCase();let a='';
+if(!q)a='Лутфан савол ё фармонро нависед ё бо овоз гӯед.';
+else if(q.includes('салом')||q.includes('привет')||q.includes('hello'))a='Салом! EVROSTAR ASSISTANT омода аст. Чӣ кӯмак кунам?';
+else if(q.includes('соат')||q.includes('время')||q.includes('time'))a='Вақти ҳозираи телефон: '+new Date().toLocaleTimeString();
+else if(q.includes('сана')||q.includes('дата')||q.includes('date'))a='Имрӯз: '+new Date().toLocaleDateString();
+else if(q.includes('ютуб')||q.includes('youtube')){a='YouTube-ро мекушоям.';window.open('https://youtube.com','_blank')}
+else if(q.includes('гугл')||q.includes('google')){a='Google-ро мекушоям.';window.open('https://google.com','_blank')}
+else if(q.includes('ҳисоб')||q.includes('калькулятор')||q.includes('calculator'))a='Калькуляторро аз менюи телефон кушоед.';
+else a='Ман фармонро қабул кардам: “'+raw+'”. Барои ҷавобҳои озоди AI бояд API-и зеҳни сунъиро пайваст кунем.';
+replyEl.textContent=a;statusEl.textContent='Фармон иҷро шуд.';speak(a)}
+document.getElementById('send').onclick=()=>answer(input.value);input.addEventListener('keydown',e=>{if(e.key==='Enter')answer(input.value)});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.getElementById('listen').onclick=()=>{if(!SR){statusEl.textContent='Ин браузер микрофонро дастгирӣ намекунад. Chrome-ро истифода баред.';return}
+const r=new SR();r.lang=lang.value;r.interimResults=false;r.maxAlternatives=1;statusEl.textContent='Гӯш карда истодаам...';
+r.onresult=e=>{input.value=e.results[0][0].transcript;answer(input.value)};r.onerror=e=>statusEl.textContent='Хатои микрофон: '+e.error+'. Иҷозати микрофонро санҷед.';
+r.onend=()=>{if(statusEl.textContent==='Гӯш карда истодаам...')statusEl.textContent='Омода.'};r.start()};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
