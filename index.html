@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tg"><head>
+<html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07111f"><link rel="manifest" href="manifest.json">
 <title>EVROSTAR ASSISTANT</title>
@@ -16,30 +16,30 @@ button,select{font-size:15px;border-radius:14px;border:1px solid #3ccfff88;backg
 .reply{margin-top:18px;text-align:left;background:#0a1d2d;border:1px solid #21455d;border-radius:14px;padding:15px;min-height:80px;line-height:1.5;white-space:pre-wrap}.small{color:#829bad;font-size:12px;margin-top:16px;line-height:1.5}
 </style></head><body><main>
 <div class="brand">EVROSTAR TECHNOLOGY</div><div class="orb"><div class="core">E</div></div>
-<h1>EVROSTAR ASSISTANT</h1><div id="status">Салом! Ман ёрдамчии EVROSTAR ҳастам.</div>
-<button class="mic" id="listen">🎙️ ГАП ЗАДАН</button>
-<input id="question" placeholder="Ё ин ҷо навис..." autocomplete="off">
-<div class="controls"><select id="lang"><option value="tg">Тоҷикӣ (талаффузи наздик)</option><option value="ru-RU">Русӣ</option><option value="en-US">English</option></select><button id="send">Фиристодан</button></div>
-<div class="reply" id="reply">Ҷавоби ман дар ин ҷо пайдо мешавад.</div>
-<div class="small">Нусхаи аввал: фармонҳои овозӣ ва ҷавобҳои оддӣ. Барои ҷавобҳои зеҳни сунъӣ пайваст кардани сервери AI лозим аст.</div>
+<h1>EVROSTAR ASSISTANT</h1><div id="status">Здравствуйте! Я помощник EVROSTAR.</div>
+<button class="mic" id="listen">🎙️ ГОВОРИТЬ</button>
+<input id="question" placeholder="Или напишите здесь..." autocomplete="off">
+<div class="controls"><select id="lang" aria-label="Язык"><option value="ru-RU">Русский — мужской голос</option></select><button id="send">Отправить</button></div>
+<div class="reply" id="reply">Мой ответ появится здесь.</div>
+<div class="small">Первая версия: голосовые команды и простые ответы. Для полноценных ответов ИИ нужно подключить AI-сервер.</div>
 </main><script>
 const statusEl=document.getElementById('status'),replyEl=document.getElementById('reply'),input=document.getElementById('question'),lang=document.getElementById('lang');
-function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang=lang.value==='tg-TJ'?'ru-RU':lang.value;speechSynthesis.speak(u)}
+function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';const voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ru'));const maleHints=['male','муж','pavel','dmit','yuri','yuriy','alex','sergey','nikol'];const male=voices.find(v=>maleHints.some(h=>v.name.toLowerCase().includes(h)));if(male)u.voice=male;u.rate=0.94;u.pitch=0.85;speechSynthesis.speak(u)}
 function answer(raw){const q=raw.trim().toLowerCase();let a='';
-if(!q)a='Лутфан савол ё фармонро нависед ё бо овоз гӯед.';
-else if(q.includes('салом')||q.includes('привет')||q.includes('hello'))a='Салом! EVROSTAR ASSISTANT омода аст. Чӣ кӯмак кунам?';
-else if(q.includes('соат')||q.includes('время')||q.includes('time'))a='Вақти ҳозираи телефон: '+new Date().toLocaleTimeString();
-else if(q.includes('сана')||q.includes('дата')||q.includes('date'))a='Имрӯз: '+new Date().toLocaleDateString();
-else if(q.includes('ютуб')||q.includes('youtube')){a='YouTube-ро мекушоям.';window.open('https://youtube.com','_blank')}
-else if(q.includes('гугл')||q.includes('google')){a='Google-ро мекушоям.';window.open('https://google.com','_blank')}
-else if(q.includes('ҳисоб')||q.includes('калькулятор')||q.includes('calculator'))a='Калькуляторро аз менюи телефон кушоед.';
-else a='Ман фармонро қабул кардам: “'+raw+'”. Барои ҷавобҳои озоди AI бояд API-и зеҳни сунъиро пайваст кунем.';
-replyEl.textContent=a;statusEl.textContent='Фармон иҷро шуд.';speak(a)}
+if(!q)a='Пожалуйста, напишите вопрос или произнесите команду.';
+else if(q.includes('салом')||q.includes('привет')||q.includes('hello'))a='Здравствуйте! EVROSTAR ASSISTANT готов помочь. Что нужно сделать?';
+else if(q.includes('соат')||q.includes('время')||q.includes('time'))a='Текущее время телефона: '+new Date().toLocaleTimeString('ru-RU');
+else if(q.includes('сана')||q.includes('дата')||q.includes('date'))a='Сегодня: '+new Date().toLocaleDateString('ru-RU');
+else if(q.includes('ютуб')||q.includes('youtube')){a='Открываю YouTube.';window.open('https://youtube.com','_blank')}
+else if(q.includes('гугл')||q.includes('google')){a='Открываю Google.';window.open('https://google.com','_blank')}
+else if(q.includes('ҳисоб')||q.includes('калькулятор')||q.includes('calculator'))a='Откройте калькулятор в меню телефона.';
+else a='Я получил команду: «'+raw+'». Для свободных ответов нужно подключить API искусственного интеллекта.';
+replyEl.textContent=a;statusEl.textContent='Команда выполнена.';speak(a)}
 document.getElementById('send').onclick=()=>answer(input.value);input.addEventListener('keydown',e=>{if(e.key==='Enter')answer(input.value)});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-document.getElementById('listen').onclick=()=>{if(!SR){statusEl.textContent='Ин браузер микрофонро дастгирӣ намекунад. Chrome-ро истифода баред.';return}
-const r=new SR();r.lang=lang.value==='tg'?'fa-IR':lang.value;r.interimResults=false;r.maxAlternatives=1;statusEl.textContent='Гӯш карда истодаам...';
-r.onresult=e=>{input.value=e.results[0][0].transcript;answer(input.value)};r.onerror=e=>statusEl.textContent='Хатои микрофон: '+e.error+'. Иҷозати микрофонро санҷед.';
-r.onend=()=>{if(statusEl.textContent==='Гӯш карда истодаам...')statusEl.textContent='Омода.'};r.start()};
+document.getElementById('listen').onclick=()=>{if(!SR){statusEl.textContent='Этот браузер не поддерживает микрофон. Используйте Chrome.';return}
+const r=new SR();r.lang='ru-RU';r.interimResults=false;r.maxAlternatives=1;statusEl.textContent='Слушаю...';
+r.onresult=e=>{input.value=e.results[0][0].transcript;answer(input.value)};r.onerror=e=>statusEl.textContent='Ошибка микрофона: '+e.error+'. Проверьте разрешение на микрофон.';
+r.onend=()=>{if(statusEl.textContent==='Гӯш карда истодаам...')statusEl.textContent='Готов.'};r.start()};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
