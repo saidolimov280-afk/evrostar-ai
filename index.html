@@ -19,7 +19,7 @@ button,select{font-size:15px;border-radius:14px;border:1px solid #3ccfff88;backg
 <h1>EVROSTAR ASSISTANT</h1><div id="status">Салом! Ман ёрдамчии EVROSTAR ҳастам.</div>
 <button class="mic" id="listen">🎙️ ГАП ЗАДАН</button>
 <input id="question" placeholder="Ё ин ҷо навис..." autocomplete="off">
-<div class="controls"><select id="lang"><option value="ru-RU">Русӣ</option><option value="en-US">English</option><option value="tg-TJ">Тоҷикӣ (агар дастгирӣ шавад)</option></select><button id="send">Фиристодан</button></div>
+<div class="controls"><select id="lang"><option value="tg">Тоҷикӣ (талаффузи наздик)</option><option value="ru-RU">Русӣ</option><option value="en-US">English</option></select><button id="send">Фиристодан</button></div>
 <div class="reply" id="reply">Ҷавоби ман дар ин ҷо пайдо мешавад.</div>
 <div class="small">Нусхаи аввал: фармонҳои овозӣ ва ҷавобҳои оддӣ. Барои ҷавобҳои зеҳни сунъӣ пайваст кардани сервери AI лозим аст.</div>
 </main><script>
@@ -38,7 +38,7 @@ replyEl.textContent=a;statusEl.textContent='Фармон иҷро шуд.';speak
 document.getElementById('send').onclick=()=>answer(input.value);input.addEventListener('keydown',e=>{if(e.key==='Enter')answer(input.value)});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 document.getElementById('listen').onclick=()=>{if(!SR){statusEl.textContent='Ин браузер микрофонро дастгирӣ намекунад. Chrome-ро истифода баред.';return}
-const r=new SR();r.lang=lang.value;r.interimResults=false;r.maxAlternatives=1;statusEl.textContent='Гӯш карда истодаам...';
+const r=new SR();r.lang=lang.value==='tg'?'fa-IR':lang.value;r.interimResults=false;r.maxAlternatives=1;statusEl.textContent='Гӯш карда истодаам...';
 r.onresult=e=>{input.value=e.results[0][0].transcript;answer(input.value)};r.onerror=e=>statusEl.textContent='Хатои микрофон: '+e.error+'. Иҷозати микрофонро санҷед.';
 r.onend=()=>{if(statusEl.textContent==='Гӯш карда истодаам...')statusEl.textContent='Омода.'};r.start()};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
